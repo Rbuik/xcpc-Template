@@ -263,11 +263,10 @@ code { font-family: inherit; }
 
 /* ================= 手机端自适应 ================= */
 @media (max-width: 768px) {
-    /* 微信内置浏览器：页面本身不滚动，滚动交给内部容器，避免底部前进/后退工具栏随滚动收起 */
-    body { overflow: hidden; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
-    .container { flex-direction: column; padding: 0 0.5rem; gap: 1rem; margin: 0.5rem auto 0; flex: 1; min-height: 0; overflow: hidden; }
-    .sidebar { width: 100%; height: auto; max-height: 40vh; padding: 1rem; flex-shrink: 0; overflow-y: auto; overscroll-behavior: contain; }
-    .sidebar ul { display: flex; flex-wrap: wrap; gap: 0.5rem; flex: none; overflow: visible; }
+    body { overflow: auto; height: auto; display: block; }
+    .container { flex-direction: column; padding: 0 0.5rem; gap: 1rem; margin: 1rem auto; height: auto; overflow: visible; }
+    .sidebar { width: 100%; height: auto; max-height: 40vh; padding: 1rem; }
+    .sidebar ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .sidebar li { margin-bottom: 0; }
     
     .sidebar a { 
@@ -278,7 +277,7 @@ code { font-family: inherit; }
     }
     
     .search-box { margin-bottom: 1rem; }
-    .content { padding: 1rem; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: block; }
+    .content { padding: 1rem; height: auto; overflow: visible; display: block; }
     .welcome { min-height: 50vh; }
     .welcome h2 { font-size: 1.4rem; }
     pre { padding: 1rem; }
