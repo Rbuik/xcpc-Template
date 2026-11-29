@@ -3120,7 +3120,7 @@
   {
     "category": "最小生成树",
     "title": "最小生成树",
-    "description": "Prim算法求最小生成树",
+    "description": "Prim算法",
     "code": [
       "< Prim算法",
       "问：给出一个无向图，求出最小生成树，如果该图不连通，则输出 orz。",
