@@ -15,7 +15,7 @@ const welcomeHTML = `
 async function init() {
     try {
         codeContainer.innerHTML = '<p style="text-align:center; color:#888; margin-top: 20vh;">数据加载中...</p>';
-        const response = await fetch('data/all.json');
+        const response = await fetch('data/all.json?v=5');
         if (!response.ok) throw new Error('找不到 data/all.json');
         allData = await response.json();
 
