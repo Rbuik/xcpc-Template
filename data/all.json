@@ -3120,7 +3120,7 @@
   {
     "category": "最小生成树",
     "title": "最小生成树",
-    "description": "Prim算法",
+    "description": "Prim算法、Kruskal算法",
     "code": [
       "< Prim算法",
       "int n,m,u,v,w,ans;",
