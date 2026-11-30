@@ -20,7 +20,7 @@ async function init() {
         allData = await response.json();
 
         const categories = [...new Set(allData.map(item => item.category).filter(Boolean))];
-        
+
         // 首页按钮
         const homeLi = document.createElement('li');
         const homeA = document.createElement('a');
@@ -30,9 +30,9 @@ async function init() {
             e.preventDefault();
             document.querySelectorAll('.sidebar a').forEach(el => el.classList.remove('active'));
             homeA.classList.add('active');
-            searchInput.value = ''; 
+            searchInput.value = '';
             codeContainer.innerHTML = welcomeHTML;
-            codeContainer.scrollTop = 0; 
+            codeContainer.scrollTop = 0;
             applyFontSize();
         };
         homeLi.appendChild(homeA);
@@ -48,7 +48,7 @@ async function init() {
                 e.preventDefault();
                 document.querySelectorAll('.sidebar a').forEach(el => el.classList.remove('active'));
                 a.classList.add('active');
-                searchInput.value = ''; 
+                searchInput.value = '';
                 renderCategory(catName);
             };
             li.appendChild(a);
@@ -65,22 +65,25 @@ async function init() {
     }
 }
 
-function renderCategory(catName) {
-    const filtered = allData.filter(item => item.category === catName);
+// 统一渲染代码区：code 一律为字符串数组（一行一个字符串）
+function renderItems(items) {
     let html = '';
-    filtered.forEach(item => {
-        const codeStr = Array.isArray(item.code) ? item.code.join('\n') : item.code;
+    items.forEach(item => {
         html += `
             <div class="code-section">
                 <h3>${item.title}</h3>
                 <div class="desc">${item.description}</div>
-                <pre><code>${highlightCode(codeStr)}</code></pre>
+                <pre><code>${highlightCode(item.code)}</code></pre>
             </div>
         `;
     });
     codeContainer.innerHTML = html;
-    codeContainer.scrollTop = 0; 
+    codeContainer.scrollTop = 0;
     applyFontSize();
+}
+
+function renderCategory(catName) {
+    renderItems(allData.filter(item => item.category === catName));
 }
 
 function filterCards() {
@@ -90,61 +93,42 @@ function filterCards() {
         if (activeA) activeA.click();
         return;
     }
-    let html = '';
-    const matched = allData.filter(item => {
-        let codeText = Array.isArray(item.code) ? item.code.join('\n') : item.code;
-        return item.title.toLowerCase().includes(keyword) || codeText.toLowerCase().includes(keyword);
-    });
-    matched.forEach(item => {
-        const codeStr = Array.isArray(item.code) ? item.code.join('\n') : item.code;
-        html += `
-            <div class="code-section">
-                <h3>${item.title}</h3>
-                <div class="desc">${item.description}</div>
-                <pre><code>${highlightCode(codeStr)}</code></pre>
-            </div>
-        `;
-    });
-    codeContainer.innerHTML = html || '<p style="text-align:center; margin-top:20vh;">未找到 🔍</p>';
-    codeContainer.scrollTop = 0; 
-    applyFontSize();
+    const matched = allData.filter(item =>
+        item.title.toLowerCase().includes(keyword) ||
+        item.code.join('\n').toLowerCase().includes(keyword)
+    );
+    renderItems(matched);
+    if (matched.length === 0) {
+        codeContainer.innerHTML = '<p style="text-align:center; margin-top:20vh;">未找到 🔍</p>';
+    }
 }
 
-// 高亮函数
-function highlightCode(code) {
-    // 如果是表格，原样返回，不转义
-    if (code.includes('<table>')) {
-        return code;
-    }
-
-    let escaped = code.replace(/[&<>'"]/g, tag => ({
+function escapeHTML(text) {
+    return text.replace(/[&<>'"]/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-    }[tag]));
-    
-    let lines = escaped.split('\n');
-    for(let i = 0; i < lines.length; i++) {
-        let line = lines[i].trim();
-        if (line.startsWith('&lt;')) {
-            let text = lines[i].replace('&lt;', '').trim();
-            lines[i] = '<span class="code-title">' + text + '</span>';
-        }
-    }
-    return lines.join('\n');
+    }[ch]));
+}
+
+// 标题识别：以 < 开头的行去掉 <，渲染为主题色放大二级标题；其余行仅做转义
+function highlightCode(lines) {
+    return lines.map(line =>
+        line.startsWith('<')
+            ? '<span class="code-title">' + escapeHTML(line.slice(1).trim()) + '</span>'
+            : escapeHTML(line)
+    ).join('\n');
 }
 
 // ================= 字体缩放逻辑 =================
-let currentFontSize = 100; 
+let currentFontSize = 100;
 
 function initFontSize() {
     const savedSize = localStorage.getItem('fontSize');
-    if (savedSize) {
-        currentFontSize = parseInt(savedSize);
-    }
+    if (savedSize) currentFontSize = parseInt(savedSize);
     applyFontSize();
 }
 
 function changeFontSize(delta) {
-    currentFontSize += delta * 10; 
+    currentFontSize += delta * 10;
     if (currentFontSize < 50) currentFontSize = 50;
     if (currentFontSize > 250) currentFontSize = 250;
 
@@ -155,7 +139,7 @@ function changeFontSize(delta) {
 function applyFontSize() {
     const scale = currentFontSize / 100;
     document.querySelectorAll('pre code').forEach(el => {
-        el.style.fontSize = `${scale}em`; 
+        el.style.fontSize = `${scale}em`;
     });
 }
 
