@@ -3177,7 +3177,7 @@
       "    return pa[u]=find(pa[u]);",
       "}",
       "void merge(int u,int v){",
-      "    int ru=pa[u],rv=pa[v];",
+      "    int ru=find(u),rv=find(v);",
       "    if(ru!=rv) pa[rv]=ru;",
       "}",
       "void kruskal(){",
